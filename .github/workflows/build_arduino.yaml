@@ -85,7 +85,7 @@ jobs:
           echo "report-name=${FQBN}" | tr : - >> "${GITHUB_OUTPUT}"
 
       - name: Compile examples
-        uses: 2bndy5/arduino-compile-sketches@2c58c7608900c8153d7674379e527bf44448a9d5 # v0.1.6
+        uses: 2bndy5/arduino-compile-sketches@70fa2df40b11eb8f0071d5c289b27bfb821a4832 # v0.1.7
         env:
           # spell-checker: disable-next-line
           CLICOLOR_FORCE: 1
