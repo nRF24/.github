@@ -45,6 +45,16 @@ jobs:
     #   contents: write # to `git push` and create releases
     #   pull-requests: read # to read PR info when regenerating the changelog
     steps:
+      # The App's token (not GITHUB_TOKEN), so the tags it pushes start
+      # tag.yml.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: read
+
       - name: Checkout ${{ inputs.repo }}
         uses: actions/checkout@v7
         with:
@@ -53,7 +63,7 @@ jobs:
           ref: ${{ inputs.branch }}
           fetch-depth: 0
           path: ${{ inputs.repo }}
-          token: ${{ secrets.BUMP_N_RELEASE }} # zizmor: ignore[secrets-outside-env]
+          token: ${{ steps.app-token.outputs.token }}
 
       - name: Checkout org repo
         uses: actions/checkout@v7
@@ -73,7 +83,7 @@ jobs:
         id: inc-ver
         env:
           # needed by git-cliff to regenerate changelog
-          GITHUB_TOKEN: ${{ secrets.BUMP_N_RELEASE }} # zizmor: ignore[secrets-outside-env]
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           BUMP_COMPONENT: ${{ inputs.bump-component }}
         run: >-
           python "../org-repo/.github/increment_version.py"
@@ -94,7 +104,7 @@ jobs:
 
       - name: Publish release
         env:
-          GH_TOKEN: ${{ secrets.BUMP_N_RELEASE }} # zizmor: ignore[secrets-outside-env]
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           REPO: nRF24/${{ inputs.repo }}
           BRANCH: ${{ inputs.branch }}
           TAG: v${{ steps.inc-ver.outputs.new-version }}

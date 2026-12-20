@@ -18,6 +18,17 @@ jobs:
           pattern: arduino-deltas-*
           path: ${{ inputs.reports-path }}
 
+      # The App's token (not GITHUB_TOKEN), so the tags it pushes start
+      # tag.yml.
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ secrets.REVIEW_APP_CLIENT_ID }}
+          private-key: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
+
       - uses: 2bndy5/arduino-report-size-deltas@c1283a2e2eb3ab9e36f97e44804816acda4323d4 # v1.3.1
         with:
           sketches-reports-source: ${{ inputs.reports-path }}
+          token: ${{ steps.app-token.outputs.token }}
