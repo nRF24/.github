@@ -31,31 +31,31 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: 3.x
-      - name: Install clang-format
-        run: sudo apt-get install -y clang-format-${CLANG_FORMAT_VERSION}
-      - name: Install linter python package
-        run: python3 -m pip install 'cpp-linter>=1.7.1'
       - name: Run cpp-linter (python package)
         id: linter
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          IGNORE: ${{ inputs.ignore }}
-          EXTENSIONS: ${{ inputs.extensions }}
-        run: >-
-          cpp-linter
-          --version=${CLANG_FORMAT_VERSION}
-          --style=file
-          --tidy-checks='-*'
-          --lines-changed-only=true
-          --extensions=${EXTENSIONS}
-          --ignore="${IGNORE}"
-          --format-review=true
-          --file-annotations=false
-          --step-summary=true
-      - name: Linter checks failed?
-        if: steps.linter.outputs.checks-failed > 0
-        env:
-          CHECKS_FAILED: ${{ steps.linter.outputs.checks-failed }}
-        run: |-
-          echo "format checks failed: ${CHECKS_FAILED}"
-          exit 1
+          CPP_LINTER_IGNORE: ${{ inputs.ignore }}
+          CPP_LINTER_EXTENSIONS: ${{ inputs.extensions }}
+          # cpp-linter v2 installs clang-format about the given `--version`
+          CPP_LINTER_CLANG_VERSION: ${{ env.CLANG_FORMAT_VERSION }}
+          # force color output in the logs
+          CPP_LINTER_COLOR: true
+          # exit non-zero when a check fails
+          CPP_LINTER_STRICT_EXIT: true
+          # only check lines that have changed in the current commit or PR
+          CPP_LINTER_LINES_CHANGED_ONLY: true
+          # use the style defined in the .clang-format file
+          CPP_LINTER_STYLE: file
+          # disable all clang-tidy checks by default
+          CPP_LINTER_TIDY_CHECKS: '-*'
+          # generate a summary of the linting step in the workflow summary page
+          CPP_LINTER_STEP_SUMMARY: true
+          # disable file annotations in the event diff
+          CPP_LINTER_FILE_ANNOTATIONS: false
+          # generate a patch file for the changes made by the linter
+          # This isn't really used, but the patch is printed to logs (in color)
+          CPP_LINTER_GEN_PATCH: true
+          # enable PR reviews with possible suggestions (derived from the same generated patch).
+          CPP_LINTER_PR_REVIEW: true
+        run: pipx run cpp-linter
